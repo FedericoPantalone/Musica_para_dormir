@@ -11,7 +11,7 @@ const sounds = [
     { id: "tormenta", name: "Tormenta", emoji: "🌧️", src: "Sonidos/tormenta.mp3", volume: 0.5 },
     { id: "monje", name: "Monje", emoji: "🧘", src: "Sonidos/monje.mp3", volume: 0.5 },
     { id: "marron", name: "Sonido marrón", emoji: "🟤", src: "Sonidos/sonido marron.mp3", volume: 0.5 },
-    { id: "blanco", name: "Sonido blanco", emoji: "⚪", src: "Sonidos/sonido blanco.mp3", volume: 0.22 },
+    { id: "blanco", name: "Sonido blanco", emoji: "⚪", src: "Sonidos/sonido blanco.mp3", volume: 0.5 },
     { id: "olas", name: "Olas", emoji: "🌊", src: "Sonidos/olas.mp3", volume: 0.5 }
 ];
 
