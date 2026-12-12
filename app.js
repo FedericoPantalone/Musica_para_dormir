@@ -12,7 +12,14 @@ const sounds = [
     { id: "monje", name: "Monje", emoji: "🧘", src: "Sonidos/monje.mp3", volume: 0.5 },
     { id: "marron", name: "Sonido marrón", emoji: "🟤", src: "Sonidos/sonido marron.mp3", volume: 0.5 },
     { id: "blanco", name: "Sonido blanco", emoji: "⚪", src: "Sonidos/sonido blanco.mp3", volume: 0.5 },
-    { id: "olas", name: "Olas", emoji: "🌊", src: "Sonidos/olas.mp3", volume: 0.5 }
+    { id: "olas", name: "Olas", emoji: "🌊", src: "Sonidos/olas.mp3", volume: 0.5 },
+    { id: "caja", name: "Caja musical", emoji: "🎵", src: "Sonidos/caja musical.mp3", volume: 0.5 },
+    { id: "lluvia_techo", name: "Lluvia en techo", emoji: "🏠", src: "Sonidos/lluvia en techo.mp3", volume: 0.5 },
+    { id: "viento", name: "Viento", emoji: "💨", src: "Sonidos/viento.mp3", volume: 0.5 },
+    { id: "lechuza", name: "Lechuza", emoji: "🦉", src: "Sonidos/lechuza.mp3", volume: 0.5 },
+    { id: "grillo", name: "Grillo", emoji: "🦗", src: "Sonidos/grillo.mp3", volume: 0.5 },
+    { id: "bajo_agua", name: "Bajo el agua", emoji: "🐠", src: "Sonidos/bajo el agua.mp3", volume: 0.5 },
+    { id: "piano", name: "Piano", emoji: "🎹", src: "Sonidos/piano.mp3", volume: 0.5 }
 ];
 
 let masterVolume = 0.8;
@@ -33,7 +40,14 @@ const soundIcons = {
     monje: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M10 27c0-7 3-11 6-11s6 4 6 11M7 27h18M10 18l-4 4M22 18l4 4"/></svg>',
     marron: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2"/></svg>',
     blanco: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M9 16h14M16 9v14M11 11l10 10M21 11L11 21"/></svg>',
-    olas: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 17c3-5 7-5 10 0s7 5 10 0c2-3 3-3 4-3M4 23c3-4 7-4 10 0s7 4 10 0c2-2 3-2 4-2M4 11c3-4 7-4 10 0"/></svg>'
+    olas: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 17c3-5 7-5 10 0s7 5 10 0c2-3 3-3 4-3M4 23c3-4 7-4 10 0s7 4 10 0c2-2 3-2 4-2M4 11c3-4 7-4 10 0"/></svg>',
+    caja: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="8" rx="3" ry="3" width="20" height="17"/><circle cx="12" cy="16" r="3"/><circle cx="20" cy="16" r="3"/><path d="M12 13v-4l8-2v9M12 9l8 4M9 25h14"/></svg>',
+    lluvia_techo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15l12-8 12 8M8 13v13h16V13"/><path d="M10 18l-2 5M16 18l-2 5M22 18l-2 5"/></svg>',
+    viento: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10h17c4 0 4-6 1-6-2 0-3 2-3 3M4 16h21c4 0 4 6 1 6-2 0-3-2-3-3M4 22h12c3 0 3 4 1 5"/></svg>',
+    lechuza: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 10l3-5 6 4 6-4 3 5c2 8-1 15-9 15S5 18 7 10z"/><circle cx="12" cy="15" r="3"/><circle cx="20" cy="15" r="3"/><path d="M16 18l-2 3h4zM11 25l-2 3M21 25l2 3"/></svg>',
+    grillo: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="17" cy="17" rx="5" ry="9"/><path d="M13 10l-3-5M21 10l3-5M13 20l-6 3M21 20l6 3M14 26l-4 3M20 26l4 3M17 8V5"/></svg>',
+    bajo_agua: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16c5-6 12-7 18-3l5-4v14l-5-4c-6 4-13 3-18-3z"/><circle cx="11" cy="15" r="1"/><path d="M3 9c3 2 3 4 0 6M3 19c3 2 3 4 0 6"/></svg>',
+    piano: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" rx="2" width="24" height="18"/><path d="M9 8v18M14 8v18M19 8v18M24 8v18M11 8v11M16 8v11M21 8v11"/></svg>'
 };
 
 // Inicializa cada pista con reproducción continua y volumen individual.
