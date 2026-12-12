@@ -8,7 +8,7 @@ Aplicación web para crear ambientes relajantes combinando sonidos naturales y r
 
 ## Abrir la aplicación
 
-Puedes abrir directamente [`index.html`](index.html) en tu navegador.
+Abre la aplicación: [Música para dormir](https://federicopantalone.github.io/Musica_para_dormir/)
 
 También puedes visualizarla con GitHub Pages activando Pages en la configuración del repositorio y usando la rama `main` con la carpeta raíz.
 
