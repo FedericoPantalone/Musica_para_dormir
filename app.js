@@ -257,7 +257,7 @@ function loadPresets() {
 
         const nameButton = document.createElement("button");
         nameButton.type = "button";
-        nameButton.textContent = `⭐ ${name}`;
+        nameButton.textContent = name;
         nameButton.addEventListener("click", () => applyPreset(name));
 
         const deleteButton = document.createElement("button");
