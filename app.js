@@ -3,14 +3,14 @@
 const sounds = [
     { id: "campanas", name: "Campanas", emoji: "🔔", src: "Sonidos/campanas.mp3", volume: 0.5 },
     { id: "didgerido", name: "Didgerido", emoji: "🪈", src: "Sonidos/didgerido.mp3", volume: 0.5 },
-    { id: "fogata", name: "Fogata", emoji: "🔥", src: "Sonidos/fogata.mp3", volume: 0.54 },
-    { id: "fuego", name: "Fuego", emoji: "🔥", src: "Sonidos/fuego.mp3", volume: 0.88 },
+    { id: "fogata", name: "Fogata", emoji: "🔥", src: "Sonidos/fogata.mp3", volume: 0.5 },
+    { id: "fuego", name: "Fuego", emoji: "🔥", src: "Sonidos/fuego.mp3", volume: 0.5 },
     { id: "handpan", name: "Handpan", emoji: "🥁", src: "Sonidos/handpan.mp3", volume: 0.5 },
     { id: "mar", name: "Mar", emoji: "🌊", src: "Sonidos/mar.mp3", volume: 0.5 },
-    { id: "gato", name: "Gato", emoji: "🐈", src: "Sonidos/ronroneo.mp3", volume: 1 },
-    { id: "tormenta", name: "Tormenta", emoji: "🌧️", src: "Sonidos/tormenta.mp3", volume: 0.57 },
+    { id: "gato", name: "Gato", emoji: "🐈", src: "Sonidos/ronroneo.mp3", volume: 0.5 },
+    { id: "tormenta", name: "Tormenta", emoji: "🌧️", src: "Sonidos/tormenta.mp3", volume: 0.5 },
     { id: "monje", name: "Monje", emoji: "🧘", src: "Sonidos/monje.mp3", volume: 0.5 },
-    { id: "marron", name: "Sonido marrón", emoji: "🟤", src: "Sonidos/sonido marron.mp3", volume: 0.69 },
+    { id: "marron", name: "Sonido marrón", emoji: "🟤", src: "Sonidos/sonido marron.mp3", volume: 0.5 },
     { id: "blanco", name: "Sonido blanco", emoji: "⚪", src: "Sonidos/sonido blanco.mp3", volume: 0.5 },
     { id: "olas", name: "Olas", emoji: "🌊", src: "Sonidos/olas.mp3", volume: 0.5 }
 ];
