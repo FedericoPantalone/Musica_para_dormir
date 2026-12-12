@@ -11,9 +11,25 @@
 
 * { box-sizing: border-box; }
 
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+button, input {
+    touch-action: manipulation;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+
 body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
+
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -51,7 +67,9 @@ body {
 
 input[type="range"] { appearance: none; width: 100%; height: 6px; border-radius: 999px; background: #1e293b; outline: none; cursor: pointer; }
 input[type="range"]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border: 0; border-radius: 50%; background: #64748b; cursor: pointer; }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #64748b; cursor: pointer; }
 .sound-card.active input[type="range"]::-webkit-slider-thumb { background: var(--accent); }
+.sound-card.active input[type="range"]::-moz-range-thumb { background: var(--accent); }
 
 .control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .control-card { padding: 20px; }
@@ -73,7 +91,16 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .hidden { display: none !important; }
 
 @media (max-width: 768px) {
-    body { padding: 16px; }
+    body {
+        padding:
+            calc(16px + env(safe-area-inset-top))
+            calc(16px + env(safe-area-inset-right))
+            calc(16px + env(safe-area-inset-bottom))
+            calc(16px + env(safe-area-inset-left));
+    }
+    .master-play { min-width: 56px; min-height: 56px; }
+    .button, .quick-timers button { min-height: 44px; }
+
     .app-header h1 { font-size: 1.75rem; }
     .app-logo { width: 58px; height: 58px; }
     .master-panel, .master-info, .master-volume { width: 100%; }
