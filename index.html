@@ -44,14 +44,29 @@
                 <input id="masterVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen general">
                 <span aria-hidden="true">🔊</span>
             </div>
+
+            <div class="master-actions">
+                <button id="openTimerBtn" class="master-action" type="button" aria-label="Abrir temporizador">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg>
+                    <span>Temporizador</span>
+                </button>
+                <button id="openPresetsBtn" class="master-action" type="button" aria-label="Abrir mezclas guardadas">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18v22H7z"/><path d="M11 5v8h10V5M11 21h10M11 16h10"/></svg>
+                    <span>Mezclas</span>
+                </button>
+            </div>
         </section>
 
         <section id="soundGrid" class="sound-grid" aria-label="Lista de sonidos"></section>
 
-        <section class="control-grid">
-            <div class="glass-panel control-card">
+        <div id="timerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
+            <div class="modal-panel">
+                <div class="modal-heading">
+                    <h2 id="timerModalTitle"><svg class="section-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg> Temporizador de apagado</h2>
+                    <button class="modal-close" type="button" data-close-modal="timerModal" aria-label="Cerrar temporizador">×</button>
+                </div>
                 <div class="control-heading">
-                    <h2><svg class="section-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg> Temporizador de apagado</h2>
+                    <span>Apagar reproducción automáticamente</span>
                     <span id="timerCountdown" class="timer-countdown hidden">00:00:00</span>
                 </div>
                 <div class="timer-controls">
@@ -67,16 +82,21 @@
                     <button type="button" data-minutes="120">120m</button>
                 </div>
             </div>
+        </div>
 
-            <div class="glass-panel control-card">
-                <h2><svg class="section-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18v22H7z"/><path d="M11 5v8h10V5M11 21h10M11 16h10"/></svg> Mezclas guardadas</h2>
+        <div id="presetsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="presetsModalTitle">
+            <div class="modal-panel">
+                <div class="modal-heading">
+                    <h2 id="presetsModalTitle"><svg class="section-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18v22H7z"/><path d="M11 5v8h10V5M11 21h10M11 16h10"/></svg> Mezclas guardadas</h2>
+                    <button class="modal-close" type="button" data-close-modal="presetsModal" aria-label="Cerrar mezclas">×</button>
+                </div>
                 <div class="preset-controls">
                     <input id="presetNameInput" type="text" placeholder="Nombre de tu combinación...">
                     <button id="savePresetBtn" class="button button-secondary" type="button">Guardar</button>
                 </div>
                 <div id="presetsContainer" class="presets-container"></div>
             </div>
-        </section>
+        </div>
     </main>
 
     <footer>Relajación y descanso nocturno · Reproducción continua</footer>

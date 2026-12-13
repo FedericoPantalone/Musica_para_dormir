@@ -316,6 +316,32 @@ document.querySelectorAll("[data-minutes]").forEach(button => {
 });
 document.getElementById("savePresetBtn").addEventListener("click", savePreset);
 
+document.getElementById("openTimerBtn").addEventListener("click", () => {
+    document.getElementById("timerModal").classList.remove("hidden");
+});
+
+document.getElementById("openPresetsBtn").addEventListener("click", () => {
+    document.getElementById("presetsModal").classList.remove("hidden");
+});
+
+document.querySelectorAll("[data-close-modal]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.getElementById(button.dataset.closeModal).classList.add("hidden");
+    });
+});
+
+document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.classList.add("hidden");
+    });
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop").forEach(modal => modal.classList.add("hidden"));
+    }
+});
+
 renderSounds();
 loadPresets();
 updateMasterButton();
