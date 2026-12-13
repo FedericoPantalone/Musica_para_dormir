@@ -172,12 +172,13 @@ function updateMasterButton() {
     button.disabled = !hasSelectedSounds;
     button.setAttribute("aria-disabled", String(!hasSelectedSounds));
     button.setAttribute("aria-label", isMasterPlaying ? "Pausar todos los sonidos" : "Reproducir todos los sonidos");
+    document.getElementById("masterStatusText").textContent = isMasterPlaying ? "Reproducir" : "Pausado";
 }
 
 function updateMasterStatus() {
     const activeCount = sounds.filter(sound => sound.isPlaying).length;
     document.getElementById("activeCountText").textContent = `${activeCount} de ${sounds.length} activos`;
-    document.getElementById("masterStatusText").textContent = activeCount > 0 ? "Sonidos reproduciéndose" : "Reproductor pausado";
+    document.getElementById("masterStatusText").textContent = activeCount > 0 ? "Reproducir" : "Pausado";
 }
 
 // Temporizador de apagado.

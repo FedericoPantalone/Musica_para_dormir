@@ -33,9 +33,19 @@
                 <button id="masterPlayBtn" class="master-play" type="button" aria-label="Reproducir todos los sonidos">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
                 </button>
-                <div>
-                    <div id="masterStatusText" class="status">Reproductor pausado</div>
+                <div class="master-status-block">
+                    <div id="masterStatusText" class="status">Pausado</div>
                     <div id="activeCountText" class="active-count">0 de 19 activos</div>
+                </div>
+                <div class="master-actions">
+                    <button id="openTimerBtn" class="master-action" type="button" aria-label="Abrir temporizador">
+                        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg>
+                        <span>Temporizador</span>
+                    </button>
+                    <button id="openPresetsBtn" class="master-action" type="button" aria-label="Abrir mezclas guardadas">
+                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18v22H7z"/><path d="M11 5v8h10V5M11 21h10M11 16h10"/></svg>
+                        <span>Mezclas</span>
+                    </button>
                 </div>
             </div>
 
@@ -45,16 +55,6 @@
                 <span aria-hidden="true">🔊</span>
             </div>
 
-            <div class="master-actions">
-                <button id="openTimerBtn" class="master-action" type="button" aria-label="Abrir temporizador">
-                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg>
-                    <span>Temporizador</span>
-                </button>
-                <button id="openPresetsBtn" class="master-action" type="button" aria-label="Abrir mezclas guardadas">
-                    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18v22H7z"/><path d="M11 5v8h10V5M11 21h10M11 16h10"/></svg>
-                    <span>Mezclas</span>
-                </button>
-            </div>
         </section>
 
         <section id="soundGrid" class="sound-grid" aria-label="Lista de sonidos"></section>

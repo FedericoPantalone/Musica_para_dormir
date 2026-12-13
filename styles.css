@@ -116,9 +116,15 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 
     .app-header h1 { font-size: 1.75rem; }
     .app-logo { width: 58px; height: 58px; }
-    .master-panel, .master-info, .master-volume { width: 100%; }
-    .master-panel { flex-direction: column; }
-    .master-actions { width: auto; }
+    .master-panel { width: 100%; flex-direction: column; }
+    .master-info { width: 100%; }
+    .master-volume { width: 100%; }
+    .master-info {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        align-items: center;
+    }
+    .master-actions { display: flex; gap: 8px; }
     .master-action { width: 56px; height: 56px; flex: 0 0 56px; }
     .sound-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .sound-card { min-height: 124px; }
