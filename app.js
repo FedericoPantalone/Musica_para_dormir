@@ -106,20 +106,38 @@ async function toggleSound(index) {
 }
 
 async function toggleMasterPlay() {
+    const hasActiveSounds = sounds.some(sound => sound.isPlaying);
+
+    if (!hasActiveSounds && !isMasterPlaying) {
+        alert("Selecciona al menos un sonido antes de usar el botón Play.");
+        updateMasterButton();
+        updateMasterStatus();
+        return;
+    }
+
     if (isMasterPlaying) {
         sounds.forEach(sound => {
-            sound.audio.pause();
-            sound.isPlaying = false;
+            if (sound.isPlaying) {
+                sound.audio.pause();
+            }
         });
         isMasterPlaying = false;
     } else {
-        const results = await Promise.all(sounds.map(async sound => {
+        const selectedSounds = sounds.filter(sound => sound.isPlaying);
+
+        if (selectedSounds.length === 0) {
+            alert("Selecciona al menos un sonido antes de usar el botón Play.");
+            updateMasterButton();
+            updateMasterStatus();
+            return;
+        }
+
+        const results = await Promise.all(selectedSounds.map(async sound => {
             try {
                 await sound.audio.play();
                 sound.isPlaying = true;
                 return true;
             } catch (error) {
-                sound.isPlaying = false;
                 console.error(`No se pudo reproducir "${sound.name}":`, error);
                 return false;
             }
@@ -150,6 +168,9 @@ function updateMasterButton() {
     button.innerHTML = isMasterPlaying
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>';
+    const hasSelectedSounds = sounds.some(sound => sound.isPlaying);
+    button.disabled = !hasSelectedSounds;
+    button.setAttribute("aria-disabled", String(!hasSelectedSounds));
     button.setAttribute("aria-label", isMasterPlaying ? "Pausar todos los sonidos" : "Reproducir todos los sonidos");
 }
 
@@ -297,3 +318,4 @@ document.getElementById("savePresetBtn").addEventListener("click", savePreset);
 
 renderSounds();
 loadPresets();
+updateMasterButton();

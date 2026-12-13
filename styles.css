@@ -50,6 +50,7 @@ body {
 .master-info, .master-volume { display: flex; align-items: center; gap: 12px; }
 .master-play { width: 56px; height: 56px; border: 1px solid rgba(203, 213, 225, 0.45); border-radius: 18px; display: grid; place-items: center; background: linear-gradient(145deg, #e2e8f0 0%, #94a3b8 48%, #64748b 100%); color: #172033; cursor: pointer; box-shadow: 0 10px 24px rgba(148, 163, 184, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.78); }
 .master-play svg { width: 25px; height: 25px; fill: currentColor; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35)); }
+.master-play:disabled { cursor: not-allowed; opacity: 0.42; filter: saturate(0.35); box-shadow: none; }
 .status { color: #f1f5f9; font-weight: 600; }
 .active-count { margin-top: 3px; color: var(--muted); font-size: 0.8rem; }
 .master-volume { width: 290px; background: rgba(15, 23, 42, 0.5); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
