@@ -191,7 +191,7 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .timer-subtitle { color: #e2e8f0; font-size: 1rem; font-weight: 400; margin: 0 0 20px; text-align: center; }
 
 .timer-clock-wrap { width: 100%; max-width: 300px; margin: 0 auto 16px; }
-.timer-svg { width: 100%; height: auto; display: block; touch-action: none; overflow: visible; }
+.timer-svg { width: 100%; height: auto; display: block; touch-action: none; overflow: visible; pointer-events: all; }
 .circle-bg { stroke: #2a3242; stroke-width: 2.5; }
 .hours-glow-ring { transition: stroke-opacity 0.3s ease; }
 .progress-arc { transition: stroke-dashoffset 0.1s linear; }
@@ -200,6 +200,7 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .marker-handle {
     cursor: grab;
     transition: filter 0.15s ease;
+    pointer-events: all;
 }
 .marker-handle:hover { filter: brightness(1.15); }
 .marker-handle.dragging {

@@ -545,7 +545,7 @@ function onSvgMouseDown(evt) {
     const cy = rect.top + rect.height / 2;
     const dist = Math.hypot(evt.clientX - cx, evt.clientY - cy);
     const scaledRadius = (RADIUS / 320) * rect.width;
-    if (Math.abs(dist - scaledRadius) < 28) {
+    if (Math.abs(dist - scaledRadius) < 40) {
         startDrag(evt);
     }
 }
@@ -558,7 +558,7 @@ function onSvgTouchStart(evt) {
     const touch = evt.touches[0];
     const dist = Math.hypot(touch.clientX - cx, touch.clientY - cy);
     const scaledRadius = (RADIUS / 320) * rect.width;
-    if (Math.abs(dist - scaledRadius) < 32) {
+    if (Math.abs(dist - scaledRadius) < 48) {
         startDrag(evt);
     }
 }
