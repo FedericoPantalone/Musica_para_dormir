@@ -423,6 +423,10 @@ function initCircularTimer() {
     const svg = document.querySelector('.timer-svg');
     const hand = document.getElementById('timerHand');
 
+    // Estado para tracking de rotaciones
+    let lastAngle = null;
+    let rotationCount = 0;
+
     function getAngleFromEvent(e) {
         const rect = svg.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
@@ -432,7 +436,7 @@ function initCircularTimer() {
         return Math.atan2(clientY - cy, clientX - cx);
     }
 
-    function angleToMinutes(angle) {
+    function angleToMinutesInHour(angle) {
         let deg = (angle * 180 / Math.PI + 90) % 360;
         if (deg < 0) deg += 360;
         const rawMinutes = (deg / 360) * 60;
@@ -448,20 +452,45 @@ function initCircularTimer() {
         if (!isDraggingTimer) return;
         e.preventDefault();
         const angle = getAngleFromEvent(e);
-        let minutes = angleToMinutes(angle);
-        minutes = Math.max(0, Math.min(MAX_MINUTES, minutes));
-        totalTimerMinutes = minutes;
-        hand.style.transform = `rotate(${minutesToAngle(minutes)}rad)`;
+        const minutesInHour = angleToMinutesInHour(angle);
+
+        // Detectar rotaciones completas comparando con ángulo anterior
+        if (lastAngle !== null) {
+            let diff = angle - lastAngle;
+            // Normalizar a [-PI, PI]
+            while (diff <= -Math.PI) diff += 2 * Math.PI;
+            while (diff > Math.PI) diff -= 2 * Math.PI;
+
+            // Si hay un salto grande (> 180°), es una rotación completa
+            if (diff > Math.PI - 0.1) {
+                rotationCount--;
+            } else if (diff < -Math.PI + 0.1) {
+                rotationCount++;
+            }
+        }
+        lastAngle = angle;
+
+        // Calcular minutos totales: rotaciones * 60 + minutos en hora actual
+        let totalMinutes = rotationCount * 60 + minutesInHour;
+        totalMinutes = Math.max(0, Math.min(MAX_MINUTES, totalMinutes));
+
+        totalTimerMinutes = totalMinutes;
+        hand.style.transform = `rotate(${minutesToAngle(totalMinutes)}rad)`;
         updateCircularTimerDisplay(totalTimerMinutes);
     }
 
-    function onStart() {
+    function onStart(e) {
         isDraggingTimer = true;
         svg.style.cursor = 'grabbing';
+        // Inicializar último ángulo
+        lastAngle = getAngleFromEvent(e);
+        // Calcular rotaciones iniciales basado en valor actual
+        rotationCount = Math.floor(totalTimerMinutes / 60);
     }
     function onEnd() {
         isDraggingTimer = false;
         svg.style.cursor = 'grab';
+        lastAngle = null;
     }
 
     svg.addEventListener('mousedown', onStart);
@@ -478,6 +507,8 @@ function initCircularTimer() {
         else return;
         hand.style.transform = `rotate(${minutesToAngle(totalTimerMinutes)}rad)`;
         updateCircularTimerDisplay(totalTimerMinutes);
+        // Actualizar rotationCount para coherencia
+        rotationCount = Math.floor(totalTimerMinutes / 60);
     });
 }
 

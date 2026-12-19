@@ -71,16 +71,11 @@
                 </div>
                 <div class="timer-circle-wrap" id="timerCircleWrap">
                     <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
-                        <defs>
-                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                                <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent)"/>
-                            </marker>
-                        </defs>
                         <circle class="circle-bg" cx="140" cy="140" r="125"/>
                         <g class="hour-marks" id="hourMarks"></g>
                         <circle class="circle-progress" cx="140" cy="140" r="125" id="progressCircle" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
                         <g class="hand" id="timerHand" transform="rotate(-90 140 140)">
-                            <line class="hand-line" x1="140" y1="140" x2="140" y2="25" marker-end="url(#arrowhead)"/>
+                            <line class="hand-line" x1="140" y1="140" x2="140" y2="25"/>
                         </g>
                         <circle class="center-dot" cx="140" cy="140" r="8"/>
                     </svg>
