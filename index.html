@@ -47,6 +47,24 @@
                         <span>Mezclas</span>
                     </button>
                 </div>
+
+                <!-- Cuenta atrás del temporizador en la página principal -->
+                <div id="miniTimer" class="mini-timer hidden" role="timer" aria-label="Temporizador de apagado activo">
+                    <svg class="mini-timer-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="13" r="8"></circle>
+                        <path d="M12 9v4l2 2"></path>
+                        <path d="M5 3L2 6"></path>
+                        <path d="M22 6l-3-3"></path>
+                        <path d="M10 2h4"></path>
+                    </svg>
+                    <span id="miniTimerText" class="mini-timer-text">00:00:00</span>
+                    <button id="miniTimerCancelBtn" class="mini-timer-cancel" type="button" aria-label="Cancelar temporizador" title="Cancelar temporizador">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="master-volume">
@@ -191,24 +209,6 @@
                 </div>
                 <div id="presetsContainer" class="presets-container"></div>
             </div>
-        </div>
-
-        <!-- Cuenta atrás flotante en la página principal -->
-        <div id="miniTimer" class="mini-timer hidden" role="timer" aria-label="Temporizador de apagado activo">
-            <svg class="mini-timer-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="13" r="8"></circle>
-                <path d="M12 9v4l2 2"></path>
-                <path d="M5 3L2 6"></path>
-                <path d="M22 6l-3-3"></path>
-                <path d="M10 2h4"></path>
-            </svg>
-            <span id="miniTimerText" class="mini-timer-text">00:00:00</span>
-            <button id="miniTimerCancelBtn" class="mini-timer-cancel" type="button" aria-label="Cancelar temporizador" title="Cancelar temporizador">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
         </div>
 
         <!-- Mensaje temporal -->
