@@ -350,6 +350,7 @@ let isRunning = false;
 let timerInterval = null;
 let isDragging = false;
 let lastAngle = null;
+let lastDragHours = 0;
 let circularTimerInited = false;
 
 // Elementos DOM
@@ -358,6 +359,7 @@ let tickMarksGroup = null;
 let markerGroup = null;
 let progressArc = null;
 let hoursGlowRing = null;
+let hourPulseRing = null;
 let setupTimeDisplay = null;
 let countdownDisplay = null;
 let hoursDisplay = null;
@@ -379,6 +381,7 @@ function initCircularTimer() {
     markerGroup = document.getElementById('markerGroup');
     progressArc = document.getElementById('progressArc');
     hoursGlowRing = document.getElementById('hoursGlowRing');
+    hourPulseRing = document.getElementById('hourPulseRing');
     setupTimeDisplay = document.getElementById('setupTimeDisplay');
     countdownDisplay = document.getElementById('countdownDisplay');
     hoursDisplay = document.getElementById('hoursDisplay');
@@ -561,6 +564,7 @@ function handleDragMove(evt, isInitial) {
         const currentHours = Math.floor(totalSeconds / 3600);
         const newMinutes = Math.round((currentAngle / 360) * 60) % 60;
         totalSeconds = Math.min(MAX_SECONDS, currentHours * 3600 + newMinutes * 60);
+        lastDragHours = Math.floor(totalSeconds / 3600);
         lastAngle = currentAngle;
         updateTimerUI();
         return;
@@ -580,9 +584,22 @@ function handleDragMove(evt, isInitial) {
     if (totalSeconds < 0) totalSeconds = 0;
     if (totalSeconds > MAX_SECONDS) totalSeconds = MAX_SECONDS;
 
+    // Pulso exterior al sumar una hora
+    const newHours = Math.floor(totalSeconds / 3600);
+    if (newHours > lastDragHours) triggerHourPulse();
+    lastDragHours = newHours;
+
     lastAngle = currentAngle;
     updateTimerUI();
     if (evt.cancelable) evt.preventDefault();
+}
+
+// Pulso de luz en la circunferencia al sumar una hora
+function triggerHourPulse() {
+    if (!hourPulseRing) return;
+    hourPulseRing.classList.remove('pulse');
+    void hourPulseRing.getBoundingClientRect();
+    hourPulseRing.classList.add('pulse');
 }
 
 // Termina arrastre

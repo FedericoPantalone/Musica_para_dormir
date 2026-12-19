@@ -90,6 +90,12 @@
                                 <feGaussianBlur stdDeviation="3" result="blur" />
                                 <feComposite in="SourceGraphic" in2="blur" operator="over" />
                             </filter>
+                            <filter id="outerPulseBlur" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="4" />
+                            </filter>
+                            <clipPath id="outerGlowClip">
+                                <path clip-rule="evenodd" d="M 0 0 H 320 V 320 H 0 Z M 160 40 A 120 120 0 1 0 160 280 A 120 120 0 1 0 160 40 Z" />
+                            </clipPath>
                             <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#ffd54f" />
                                 <stop offset="50%" stop-color="#ffe082" />
@@ -117,6 +123,9 @@
 
                         <!-- Arco de progreso azul -->
                         <path id="progressArc" class="progress-arc" fill="none" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round" d="" />
+
+                        <!-- Pulso de luz exterior al sumar una hora -->
+                        <circle id="hourPulseRing" class="hour-pulse-ring" cx="160" cy="160" r="120" fill="none" stroke="#60a5fa" stroke-width="4" clip-path="url(#outerGlowClip)" filter="url(#outerPulseBlur)" />
 
                         <!-- Marcas radiales (12) generadas por JS -->
                         <g id="tickMarks" class="tick-marks"></g>

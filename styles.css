@@ -182,6 +182,13 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .timer-svg { width: 100%; height: auto; display: block; touch-action: none; overflow: visible; pointer-events: all; }
 .circle-bg { stroke: #2a3242; stroke-width: 2.5; }
 .hours-glow-ring { transition: stroke-opacity 0.3s ease; }
+.hour-pulse-ring { opacity: 0; pointer-events: none; }
+.hour-pulse-ring.pulse { animation: hour-pulse 650ms ease-out; }
+@keyframes hour-pulse {
+    0% { opacity: 0; stroke-width: 3; }
+    20% { opacity: 0.85; stroke-width: 4.5; }
+    100% { opacity: 0; stroke-width: 10; }
+}
 .progress-arc { transition: stroke-dashoffset 0.1s linear; }
 .tick-marks line { stroke-linecap: round; transition: stroke 0.2s ease; }
 
