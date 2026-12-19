@@ -27,8 +27,6 @@ const sounds = [
 
 let masterVolume = 0.8;
 let isMasterPlaying = false;
-let timerEndTime = null;
-let timerInterval = null;
 
 // Web Audio API
 let audioContext = null;
@@ -338,7 +336,7 @@ function updateMasterStatus() {
     document.getElementById("masterStatusText").textContent = activeCount > 0 ? "Reproducir" : "Pausado";
 }
 
-// ===== TEMPORIZADOR CIRCULAR (estilo referencia) =====
+// ===== TEMPORIZADOR CIRCULAR (copia exacta del archivo de referencia) =====
 
 // Configuración
 const CX = 160;
@@ -348,12 +346,13 @@ const MAX_SECONDS = 12 * 3600;
 
 // Estado del temporizador
 let totalSeconds = 0;
-let isTimerRunning = false;
-let isDraggingTimer = false;
-let lastDragAngle = null;
+let isRunning = false;
+let timerInterval = null;
+let isDragging = false;
+let lastAngle = null;
 let circularTimerInited = false;
 
-// Elementos DOM (se cachean en initCircularTimer)
+// Elementos DOM
 let clockSvg = null;
 let tickMarksGroup = null;
 let markerGroup = null;
@@ -366,8 +365,8 @@ let minutesDisplay = null;
 let cdHours = null;
 let cdMinutes = null;
 let cdSeconds = null;
-let startTimerBtn = null;
-let cancelTimerBtn = null;
+let startPauseBtn = null;
+let cancelBtn = null;
 let statusBanner = null;
 let modalCard = null;
 
@@ -387,12 +386,12 @@ function initCircularTimer() {
     cdHours = document.getElementById('cdHours');
     cdMinutes = document.getElementById('cdMinutes');
     cdSeconds = document.getElementById('cdSeconds');
-    startTimerBtn = document.getElementById('startTimerBtn');
-    cancelTimerBtn = document.getElementById('cancelTimerBtn');
+    startPauseBtn = document.getElementById('startTimerBtn');
+    cancelBtn = document.getElementById('cancelTimerBtn');
     statusBanner = document.getElementById('statusBanner');
     modalCard = document.getElementById('modalCard');
 
-    if (!clockSvg) return;
+    if (!clockSvg || !markerGroup) return;
 
     // 1. Generar 12 marcas radiales
     createTickMarks();
@@ -412,8 +411,8 @@ function initCircularTimer() {
     window.addEventListener('touchend', endDrag);
 
     // 5. Botones
-    startTimerBtn.addEventListener('click', toggleTimer);
-    cancelTimerBtn.addEventListener('click', resetTimer);
+    startPauseBtn.addEventListener('click', toggleTimer);
+    cancelBtn.addEventListener('click', resetTimer);
 
     // 6. UI inicial
     updateTimerUI();
@@ -465,105 +464,7 @@ function describeArc(cx, cy, r, startAngle, endAngle) {
     return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-// Obtiene ángulo en grados [0, 360) desde evento
-function getAngleFromEvent(evt) {
-    const rect = clockSvg.getBoundingClientRect();
-    const point = evt.touches && evt.touches.length > 0 ? evt.touches[0] : evt;
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const dx = point.clientX - centerX;
-    const dy = point.clientY - centerY;
-    let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-    if (deg < 0) deg += 360;
-    return deg;
-}
-
-// Inicia arrastre
-function startDrag(evt) {
-    hideBanner();
-    modalCard.classList.remove('timer-finished');
-
-    if (isTimerRunning) {
-        pauseTimer();
-    }
-
-    isDraggingTimer = true;
-    markerGroup.classList.add('dragging');
-    lastDragAngle = getAngleFromEvent(evt);
-    handleDragMove(evt, true);
-    if (evt.cancelable) evt.preventDefault();
-}
-
-// Maneja movimiento de arrastre
-function handleDragMove(evt, isInitial) {
-    if (!isDraggingTimer) return;
-    const currentAngle = getAngleFromEvent(evt);
-
-    if (isInitial === true) {
-        const currentHours = Math.floor(totalSeconds / 3600);
-        const newMinutes = Math.round((currentAngle / 360) * 60) % 60;
-        totalSeconds = Math.min(MAX_SECONDS, currentHours * 3600 + newMinutes * 60);
-        lastDragAngle = currentAngle;
-        updateTimerUI();
-        return;
-    }
-
-    // Detectar cruce por 0°/360° para sumar/restar horas
-    let deltaAngle = currentAngle - lastDragAngle;
-    if (deltaAngle > 180) {
-        deltaAngle -= 360; // Antihorario
-    } else if (deltaAngle < -180) {
-        deltaAngle += 360; // Horario
-    }
-
-    const deltaSeconds = (deltaAngle / 360) * 3600;
-    totalSeconds += deltaSeconds;
-
-    if (totalSeconds < 0) totalSeconds = 0;
-    if (totalSeconds > MAX_SECONDS) totalSeconds = MAX_SECONDS;
-
-    lastDragAngle = currentAngle;
-    updateTimerUI();
-    if (evt.cancelable) evt.preventDefault();
-}
-
-// Termina arrastre
-function endDrag() {
-    if (!isDraggingTimer) return;
-    isDraggingTimer = false;
-    lastDragAngle = null;
-    markerGroup.classList.remove('dragging');
-    // Redondear al minuto más cercano
-    totalSeconds = Math.round(totalSeconds / 60) * 60;
-    updateTimerUI();
-}
-
-// Click en SVG cerca del perímetro inicia arrastre
-function onSvgMouseDown(evt) {
-    const rect = clockSvg.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dist = Math.hypot(evt.clientX - cx, evt.clientY - cy);
-    const scaledRadius = (RADIUS / 320) * rect.width;
-    if (Math.abs(dist - scaledRadius) < 40) {
-        startDrag(evt);
-    }
-}
-
-function onSvgTouchStart(evt) {
-    if (!evt.touches || evt.touches.length === 0) return;
-    const rect = clockSvg.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const touch = evt.touches[0];
-    const dist = Math.hypot(touch.clientX - cx, touch.clientY - cy);
-    const scaledRadius = (RADIUS / 320) * rect.width;
-    if (Math.abs(dist - scaledRadius) < 48) {
-        startDrag(evt);
-    }
-}
-
-// Actualiza toda la UI del temporizador
+// Actualiza la interfaz visual según totalSeconds
 function updateTimerUI() {
     const clampedSeconds = Math.max(0, Math.min(MAX_SECONDS, Math.round(totalSeconds)));
     const hours = Math.floor(clampedSeconds / 3600);
@@ -580,7 +481,7 @@ function updateTimerUI() {
     cdSeconds.textContent = String(seconds).padStart(2, '0');
 
     // Alternar vistas
-    if (isTimerRunning) {
+    if (isRunning) {
         setupTimeDisplay.classList.add('hidden');
         countdownDisplay.classList.remove('hidden');
         countdownDisplay.classList.add('flex');
@@ -595,7 +496,7 @@ function updateTimerUI() {
     if (totalSeconds === MAX_SECONDS) currentTurnSeconds = 3600;
     const angleDeg = (currentTurnSeconds / 3600) * 360;
 
-    // Posicionar marcador
+    // Posicionar y rotar el marcador
     const markerAngle = angleDeg % 360;
     const markerPos = polarToCartesian(CX, CY, RADIUS, markerAngle);
     markerGroup.setAttribute(
@@ -614,16 +515,114 @@ function updateTimerUI() {
     }
 
     // Botón iniciar deshabilitado si 0
-    if (totalSeconds === 0 && !isTimerRunning) {
-        startTimerBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    if (totalSeconds === 0 && !isRunning) {
+        startPauseBtn.classList.add('opacity-50', 'cursor-not-allowed');
     } else {
-        startTimerBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        startPauseBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+}
+
+// Obtiene ángulo en grados [0, 360) desde evento
+function getAngleFromEvent(evt) {
+    const rect = clockSvg.getBoundingClientRect();
+    const point = evt.touches && evt.touches.length > 0 ? evt.touches[0] : evt;
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = point.clientX - centerX;
+    const dy = point.clientY - centerY;
+    let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    if (deg < 0) deg += 360;
+    return deg;
+}
+
+// Inicia arrastre
+function startDrag(evt) {
+    hideBanner();
+    modalCard.classList.remove('timer-finished');
+
+    if (isRunning) {
+        pauseTimer();
+    }
+
+    isDragging = true;
+    markerGroup.classList.add('dragging');
+    lastAngle = getAngleFromEvent(evt);
+    handleDragMove(evt, true);
+    if (evt.cancelable) evt.preventDefault();
+}
+
+// Maneja movimiento de arrastre
+function handleDragMove(evt, isInitial) {
+    if (!isDragging) return;
+    const currentAngle = getAngleFromEvent(evt);
+
+    if (isInitial === true) {
+        const currentHours = Math.floor(totalSeconds / 3600);
+        const newMinutes = Math.round((currentAngle / 360) * 60) % 60;
+        totalSeconds = Math.min(MAX_SECONDS, currentHours * 3600 + newMinutes * 60);
+        lastAngle = currentAngle;
+        updateTimerUI();
+        return;
+    }
+
+    // Detectar cruce por 0°/360° para sumar/restar horas
+    let deltaAngle = currentAngle - lastAngle;
+    if (deltaAngle > 180) {
+        deltaAngle -= 360; // Antihorario
+    } else if (deltaAngle < -180) {
+        deltaAngle += 360; // Horario
+    }
+
+    const deltaSeconds = (deltaAngle / 360) * 3600;
+    totalSeconds += deltaSeconds;
+
+    if (totalSeconds < 0) totalSeconds = 0;
+    if (totalSeconds > MAX_SECONDS) totalSeconds = MAX_SECONDS;
+
+    lastAngle = currentAngle;
+    updateTimerUI();
+    if (evt.cancelable) evt.preventDefault();
+}
+
+// Termina arrastre
+function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    lastAngle = null;
+    markerGroup.classList.remove('dragging');
+    // Redondear al minuto más cercano
+    totalSeconds = Math.round(totalSeconds / 60) * 60;
+    updateTimerUI();
+}
+
+// Click en SVG cerca del perímetro inicia arrastre
+function onSvgMouseDown(evt) {
+    const rect = clockSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dist = Math.hypot(evt.clientX - cx, evt.clientY - cy);
+    const scaledRadius = (RADIUS / 320) * rect.width;
+    if (Math.abs(dist - scaledRadius) < 28) {
+        startDrag(evt);
+    }
+}
+
+function onSvgTouchStart(evt) {
+    if (!evt.touches || evt.touches.length === 0) return;
+    const rect = clockSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const touch = evt.touches[0];
+    const dist = Math.hypot(touch.clientX - cx, touch.clientY - cy);
+    const scaledRadius = (RADIUS / 320) * rect.width;
+    if (Math.abs(dist - scaledRadius) < 32) {
+        startDrag(evt);
     }
 }
 
 // Inicia / pausa temporizador
 function toggleTimer() {
-    if (isTimerRunning) {
+    if (isRunning) {
         pauseTimer();
     } else {
         startTimer();
@@ -634,10 +633,10 @@ function startTimer() {
     if (totalSeconds <= 0) return;
     hideBanner();
     modalCard.classList.remove('timer-finished');
-    isTimerRunning = true;
-    startTimerBtn.textContent = 'Pausar';
-    startTimerBtn.classList.remove('button-primary');
-    startTimerBtn.classList.add('running');
+    isRunning = true;
+    startPauseBtn.textContent = 'Pausar';
+    startPauseBtn.classList.remove('button-primary');
+    startPauseBtn.classList.add('running');
 
     timerInterval = setInterval(() => {
         if (totalSeconds > 1) {
@@ -651,14 +650,14 @@ function startTimer() {
 }
 
 function pauseTimer() {
-    isTimerRunning = false;
+    isRunning = false;
     if (timerInterval !== null) {
         clearInterval(timerInterval);
         timerInterval = null;
     }
-    startTimerBtn.textContent = 'Iniciar';
-    startTimerBtn.classList.remove('running');
-    startTimerBtn.classList.add('button-primary');
+    startPauseBtn.textContent = 'Iniciar';
+    startPauseBtn.classList.remove('running');
+    startPauseBtn.classList.add('button-primary');
     updateTimerUI();
 }
 
