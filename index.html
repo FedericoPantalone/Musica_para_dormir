@@ -69,18 +69,31 @@
                     <span>Apagar reproducción automáticamente</span>
                     <span id="timerCountdown" class="timer-countdown hidden">00:00:00</span>
                 </div>
-                <div class="timer-controls">
-                    <input id="customTimerMinutes" type="number" min="1" max="720" placeholder="Minutos (ej: 45)">
-                    <button id="startTimerBtn" class="button button-primary" type="button">Iniciar</button>
-                    <button id="cancelTimerBtn" class="button button-secondary hidden" type="button">Cancelar</button>
+                <div class="timer-circle-wrap" id="timerCircleWrap">
+                    <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+                        <circle class="circle-bg" cx="140" cy="140" r="125"/>
+                        <g class="hour-marks" id="hourMarks"></g>
+                        <circle class="circle-progress" cx="140" cy="140" r="125" id="progressCircle" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
+                        <g class="hand" id="timerHand" transform="rotate(-90 140 140)">
+                            <line class="hand-line" x1="140" y1="140" x2="140" y2="25" marker-end="url(#arrowhead)"/>
+                        </g>
+                        <circle class="center-dot" cx="140" cy="140" r="8"/>
+                    </svg>
                 </div>
-                <div class="quick-timers">
-                    <span>Rápido:</span>
-                    <button type="button" data-minutes="15">15m</button>
-                    <button type="button" data-minutes="30">30m</button>
-                    <button type="button" data-minutes="60">60m</button>
-                    <button type="button" data-minutes="120">120m</button>
+                <div class="time-display" id="timeDisplay" aria-live="polite">
+                    <span id="hoursVal">0</span><span class="unit">horas</span>
+                    <span id="minsVal">0</span><span class="unit">minutos</span>
                 </div>
+                <div class="timer-actions">
+                    <button class="button button-secondary" id="cancelTimerBtn" type="button">Cancelar</button>
+                    <button class="button button-primary" id="startTimerBtn" type="button">Iniciar</button>
+                </div>
+                <p class="timer-hint">Arrastra la aguja · Cada vuelta = +1 hora · Máx 12 horas</p>
             </div>
         </div>
 
