@@ -338,192 +338,411 @@ function updateMasterStatus() {
     document.getElementById("masterStatusText").textContent = activeCount > 0 ? "Reproducir" : "Pausado";
 }
 
-// Temporizador de apagado.
+// ===== TEMPORIZADOR CIRCULAR (estilo referencia) =====
+
+// Configuración
+const CX = 160;
+const CY = 160;
+const RADIUS = 120;
+const MAX_SECONDS = 12 * 3600;
+
+// Estado del temporizador
+let totalSeconds = 0;
+let isTimerRunning = false;
+let isDraggingTimer = false;
+let lastDragAngle = null;
+let circularTimerInited = false;
+
+// Elementos DOM (se cachean en initCircularTimer)
+let clockSvg = null;
+let tickMarksGroup = null;
+let markerGroup = null;
+let progressArc = null;
+let hoursGlowRing = null;
+let setupTimeDisplay = null;
+let countdownDisplay = null;
+let hoursDisplay = null;
+let minutesDisplay = null;
+let cdHours = null;
+let cdMinutes = null;
+let cdSeconds = null;
+let startTimerBtn = null;
+let cancelTimerBtn = null;
+let statusBanner = null;
+let modalCard = null;
+
+// Inicializa el temporizador circular
+function initCircularTimer() {
+    if (circularTimerInited) return;
+
+    clockSvg = document.getElementById('clockSvg');
+    tickMarksGroup = document.getElementById('tickMarks');
+    markerGroup = document.getElementById('markerGroup');
+    progressArc = document.getElementById('progressArc');
+    hoursGlowRing = document.getElementById('hoursGlowRing');
+    setupTimeDisplay = document.getElementById('setupTimeDisplay');
+    countdownDisplay = document.getElementById('countdownDisplay');
+    hoursDisplay = document.getElementById('hoursDisplay');
+    minutesDisplay = document.getElementById('minutesDisplay');
+    cdHours = document.getElementById('cdHours');
+    cdMinutes = document.getElementById('cdMinutes');
+    cdSeconds = document.getElementById('cdSeconds');
+    startTimerBtn = document.getElementById('startTimerBtn');
+    cancelTimerBtn = document.getElementById('cancelTimerBtn');
+    statusBanner = document.getElementById('statusBanner');
+    modalCard = document.getElementById('modalCard');
+
+    if (!clockSvg) return;
+
+    // 1. Generar 12 marcas radiales
+    createTickMarks();
+
+    // 2. Eventos de arrastre en el marcador
+    markerGroup.addEventListener('mousedown', startDrag);
+    markerGroup.addEventListener('touchstart', startDrag, { passive: false });
+
+    // 3. Eventos en el SVG para iniciar arrastre cerca del perímetro
+    clockSvg.addEventListener('mousedown', onSvgMouseDown);
+    clockSvg.addEventListener('touchstart', onSvgTouchStart, { passive: false });
+
+    // 4. Eventos globales de movimiento/fin
+    window.addEventListener('mousemove', handleDragMove);
+    window.addEventListener('touchmove', handleDragMove, { passive: false });
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('touchend', endDrag);
+
+    // 5. Botones
+    startTimerBtn.addEventListener('click', toggleTimer);
+    cancelTimerBtn.addEventListener('click', resetTimer);
+
+    // 6. UI inicial
+    updateTimerUI();
+
+    circularTimerInited = true;
+}
+
+// Genera las 12 marcas radiales
+function createTickMarks() {
+    tickMarksGroup.innerHTML = '';
+    for (let i = 0; i < 12; i++) {
+        const angleDeg = i * 30;
+        const angleRad = (angleDeg - 90) * (Math.PI / 180);
+        const innerR = RADIUS - 7;
+        const outerR = RADIUS + 7;
+
+        const x1 = CX + innerR * Math.cos(angleRad);
+        const y1 = CY + innerR * Math.sin(angleRad);
+        const x2 = CX + outerR * Math.cos(angleRad);
+        const y2 = CY + outerR * Math.sin(angleRad);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1.toFixed(2));
+        line.setAttribute('y1', y1.toFixed(2));
+        line.setAttribute('x2', x2.toFixed(2));
+        line.setAttribute('y2', y2.toFixed(2));
+        line.setAttribute('stroke', i === 0 ? '#cbd5e1' : '#8596ad');
+        line.setAttribute('stroke-width', i === 0 ? '2.5' : '2');
+        line.setAttribute('stroke-linecap', 'round');
+        tickMarksGroup.appendChild(line);
+    }
+}
+
+// Polar a cartesiano (grados, 0° = arriba)
+function polarToCartesian(cx, cy, r, angleDeg) {
+    const rad = (angleDeg - 90) * (Math.PI / 180);
+    return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+    };
+}
+
+// Path SVG para arco de progreso
+function describeArc(cx, cy, r, startAngle, endAngle) {
+    if (endAngle <= startAngle) return '';
+    const start = polarToCartesian(cx, cy, r, endAngle);
+    const end = polarToCartesian(cx, cy, r, startAngle);
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+    return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+
+// Obtiene ángulo en grados [0, 360) desde evento
+function getAngleFromEvent(evt) {
+    const rect = clockSvg.getBoundingClientRect();
+    const point = evt.touches && evt.touches.length > 0 ? evt.touches[0] : evt;
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = point.clientX - centerX;
+    const dy = point.clientY - centerY;
+    let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    if (deg < 0) deg += 360;
+    return deg;
+}
+
+// Inicia arrastre
+function startDrag(evt) {
+    hideBanner();
+    modalCard.classList.remove('timer-finished');
+
+    if (isTimerRunning) {
+        pauseTimer();
+    }
+
+    isDraggingTimer = true;
+    markerGroup.classList.add('dragging');
+    lastDragAngle = getAngleFromEvent(evt);
+    handleDragMove(evt, true);
+    if (evt.cancelable) evt.preventDefault();
+}
+
+// Maneja movimiento de arrastre
+function handleDragMove(evt, isInitial) {
+    if (!isDraggingTimer) return;
+    const currentAngle = getAngleFromEvent(evt);
+
+    if (isInitial === true) {
+        const currentHours = Math.floor(totalSeconds / 3600);
+        const newMinutes = Math.round((currentAngle / 360) * 60) % 60;
+        totalSeconds = Math.min(MAX_SECONDS, currentHours * 3600 + newMinutes * 60);
+        lastDragAngle = currentAngle;
+        updateTimerUI();
+        return;
+    }
+
+    // Detectar cruce por 0°/360° para sumar/restar horas
+    let deltaAngle = currentAngle - lastDragAngle;
+    if (deltaAngle > 180) {
+        deltaAngle -= 360; // Antihorario
+    } else if (deltaAngle < -180) {
+        deltaAngle += 360; // Horario
+    }
+
+    const deltaSeconds = (deltaAngle / 360) * 3600;
+    totalSeconds += deltaSeconds;
+
+    if (totalSeconds < 0) totalSeconds = 0;
+    if (totalSeconds > MAX_SECONDS) totalSeconds = MAX_SECONDS;
+
+    lastDragAngle = currentAngle;
+    updateTimerUI();
+    if (evt.cancelable) evt.preventDefault();
+}
+
+// Termina arrastre
+function endDrag() {
+    if (!isDraggingTimer) return;
+    isDraggingTimer = false;
+    lastDragAngle = null;
+    markerGroup.classList.remove('dragging');
+    // Redondear al minuto más cercano
+    totalSeconds = Math.round(totalSeconds / 60) * 60;
+    updateTimerUI();
+}
+
+// Click en SVG cerca del perímetro inicia arrastre
+function onSvgMouseDown(evt) {
+    const rect = clockSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dist = Math.hypot(evt.clientX - cx, evt.clientY - cy);
+    const scaledRadius = (RADIUS / 320) * rect.width;
+    if (Math.abs(dist - scaledRadius) < 28) {
+        startDrag(evt);
+    }
+}
+
+function onSvgTouchStart(evt) {
+    if (!evt.touches || evt.touches.length === 0) return;
+    const rect = clockSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const touch = evt.touches[0];
+    const dist = Math.hypot(touch.clientX - cx, touch.clientY - cy);
+    const scaledRadius = (RADIUS / 320) * rect.width;
+    if (Math.abs(dist - scaledRadius) < 32) {
+        startDrag(evt);
+    }
+}
+
+// Actualiza toda la UI del temporizador
+function updateTimerUI() {
+    const clampedSeconds = Math.max(0, Math.min(MAX_SECONDS, Math.round(totalSeconds)));
+    const hours = Math.floor(clampedSeconds / 3600);
+    const minutes = Math.floor((clampedSeconds % 3600) / 60);
+    const seconds = clampedSeconds % 60;
+
+    // Textos setup
+    hoursDisplay.textContent = hours;
+    minutesDisplay.textContent = minutes;
+
+    // Textos countdown
+    cdHours.textContent = String(hours).padStart(2, '0');
+    cdMinutes.textContent = String(minutes).padStart(2, '0');
+    cdSeconds.textContent = String(seconds).padStart(2, '0');
+
+    // Alternar vistas
+    if (isTimerRunning) {
+        setupTimeDisplay.classList.add('hidden');
+        countdownDisplay.classList.remove('hidden');
+        countdownDisplay.classList.add('flex');
+    } else {
+        countdownDisplay.classList.add('hidden');
+        countdownDisplay.classList.remove('flex');
+        setupTimeDisplay.classList.remove('hidden');
+    }
+
+    // Ángulo actual en la vuelta (0-360°)
+    let currentTurnSeconds = totalSeconds % 3600;
+    if (totalSeconds === MAX_SECONDS) currentTurnSeconds = 3600;
+    const angleDeg = (currentTurnSeconds / 3600) * 360;
+
+    // Posicionar marcador
+    const markerAngle = angleDeg % 360;
+    const markerPos = polarToCartesian(CX, CY, RADIUS, markerAngle);
+    markerGroup.setAttribute(
+        'transform',
+        `translate(${markerPos.x.toFixed(2)}, ${markerPos.y.toFixed(2)}) rotate(${markerAngle.toFixed(2)})`
+    );
+
+    // Arco de progreso
+    if (hours > 0 && currentTurnSeconds === 0) {
+        progressArc.setAttribute('d', '');
+        hoursGlowRing.setAttribute('stroke-opacity', '0.45');
+    } else {
+        const arcAngle = Math.min(angleDeg, 359.9);
+        progressArc.setAttribute('d', describeArc(CX, CY, RADIUS, 0, arcAngle));
+        hoursGlowRing.setAttribute('stroke-opacity', hours > 0 ? '0.25' : '0');
+    }
+
+    // Botón iniciar deshabilitado si 0
+    if (totalSeconds === 0 && !isTimerRunning) {
+        startTimerBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    } else {
+        startTimerBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+}
+
+// Inicia / pausa temporizador
+function toggleTimer() {
+    if (isTimerRunning) {
+        pauseTimer();
+    } else {
+        startTimer();
+    }
+}
+
+function startTimer() {
+    if (totalSeconds <= 0) return;
+    hideBanner();
+    modalCard.classList.remove('timer-finished');
+    isTimerRunning = true;
+    startTimerBtn.textContent = 'Pausar';
+    startTimerBtn.classList.remove('button-primary');
+    startTimerBtn.classList.add('running');
+
+    timerInterval = setInterval(() => {
+        if (totalSeconds > 1) {
+            totalSeconds -= 1;
+            updateTimerUI();
+        } else {
+            finishTimer();
+        }
+    }, 1000);
+    updateTimerUI();
+}
+
+function pauseTimer() {
+    isTimerRunning = false;
+    if (timerInterval !== null) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    startTimerBtn.textContent = 'Iniciar';
+    startTimerBtn.classList.remove('running');
+    startTimerBtn.classList.add('button-primary');
+    updateTimerUI();
+}
+
+function finishTimer() {
+    pauseTimer();
+    totalSeconds = 0;
+    updateTimerUI();
+    showBanner('¡Temporizador finalizado! Reproducción apagada.');
+    modalCard.classList.add('timer-finished');
+    playFinishSound();
+
+    // Apagar reproducción
+    if (isMasterPlaying) {
+        stopAllSounds();
+        isMasterPlaying = false;
+        updateMasterButton();
+        renderSounds();
+    }
+}
+
+function resetTimer() {
+    pauseTimer();
+    hideBanner();
+    modalCard.classList.remove('timer-finished');
+    totalSeconds = 0;
+    updateTimerUI();
+}
+
+function showBanner(msg) {
+    statusBanner.textContent = msg;
+    statusBanner.classList.remove('hidden');
+}
+
+function hideBanner() {
+    statusBanner.classList.add('hidden');
+}
+
+// Sonido de finalización (Web Audio API)
+function playFinishSound() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+        const now = ctx.currentTime;
+
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.25);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.25 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.25 + 0.9);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now + idx * 0.25);
+            osc.stop(now + idx * 0.25 + 0.95);
+        });
+    } catch (e) {
+        // Ignorar si el navegador bloquea el audio
+    }
+}
+
+// Funciones compatibilidad con código existente
 function startCustomTimer(minutesValue, event) {
     if (event) {
         event.stopPropagation();
         event.preventDefault();
     }
     const minutes = Number(String(minutesValue ?? '').trim());
+    if (!Number.isFinite(minutes) || minutes <= 0) return;
 
-    if (!Number.isFinite(minutes) || minutes <= 0) {
-        alert("Ingresa una cantidad válida de minutos.");
-        return;
-    }
-
-    cancelTimer();
-    timerEndTime = Date.now() + minutes * 60 * 1000;
-    document.getElementById("timerCountdown").classList.remove("hidden");
-    document.getElementById("cancelTimerBtn").classList.remove("hidden");
-    updateTimerDisplay();
-
-    timerInterval = setInterval(() => {
-        const remaining = timerEndTime - Date.now();
-        if (remaining <= 0) {
-            cancelTimer();
-            if (isMasterPlaying) {
-                stopAllSounds();
-                isMasterPlaying = false;
-                updateMasterButton();
-                renderSounds();
-            }
-        } else {
-            updateTimerDisplay();
-        }
-    }, 1000);
-}
-
-function updateTimerDisplay() {
-    if (!timerEndTime) return;
-    const remaining = Math.max(0, timerEndTime - Date.now());
-    const totalSeconds = Math.ceil(remaining / 1000);
-    const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-    const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-    const seconds = String(totalSeconds % 60).padStart(2, "0");
-    document.getElementById("timerCountdown").textContent = `${hours}:${minutes}:${seconds}`;
+    totalSeconds = minutes * 60;
+    if (totalSeconds > MAX_SECONDS) totalSeconds = MAX_SECONDS;
+    updateTimerUI();
+    startTimer();
 }
 
 function cancelTimer() {
-    if (timerInterval) clearInterval(timerInterval);
-    timerInterval = null;
-    timerEndTime = null;
-    document.getElementById("timerCountdown").classList.add("hidden");
-    document.getElementById("cancelTimerBtn").classList.add("hidden");
-    // Reset circular timer
-    totalTimerMinutes = 0;
-    updateCircularTimerDisplay(0);
-}
-
-// Circular timer logic
-const RADIUS = 125;
-const CENTER = 140;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const MAX_MINUTES = 12 * 60;
-const SNAP_STEP = 5;
-
-let totalTimerMinutes = 0;
-let isDraggingTimer = false;
-
-function initCircularTimer() {
-    const hourMarks = document.getElementById('hourMarks');
-    if (!hourMarks) return;
-    // Dibujar 12 marcas de hora
-    for (let h = 0; h < 12; h++) {
-        const angle = (h / 12) * 2 * Math.PI;
-        const x1 = CENTER + Math.cos(angle) * (RADIUS - 8);
-        const y1 = CENTER + Math.sin(angle) * (RADIUS - 8);
-        const x2 = CENTER + Math.cos(angle) * (RADIUS + 4);
-        const y2 = CENTER + Math.sin(angle) * (RADIUS + 4);
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
-        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-        hourMarks.appendChild(line);
-    }
-
-    const svg = document.querySelector('.timer-svg');
-    const hand = document.getElementById('timerHand');
-
-    // Estado para tracking de rotaciones
-    let lastAngle = null;
-    let rotationCount = 0;
-
-    function getAngleFromEvent(e) {
-        const rect = svg.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return Math.atan2(clientY - cy, clientX - cx);
-    }
-
-    function angleToMinutesInHour(angle) {
-        let deg = (angle * 180 / Math.PI + 90) % 360;
-        if (deg < 0) deg += 360;
-        const rawMinutes = (deg / 360) * 60;
-        return Math.round(rawMinutes / SNAP_STEP) * SNAP_STEP;
-    }
-
-    function minutesToAngle(minutes) {
-        const deg = (minutes % 60) / 60 * 360 - 90;
-        return deg * Math.PI / 180;
-    }
-
-    function onDrag(e) {
-        if (!isDraggingTimer) return;
-        e.preventDefault();
-        const angle = getAngleFromEvent(e);
-        const minutesInHour = angleToMinutesInHour(angle);
-
-        // Detectar rotaciones completas comparando con ángulo anterior
-        if (lastAngle !== null) {
-            let diff = angle - lastAngle;
-            // Normalizar a [-PI, PI]
-            while (diff <= -Math.PI) diff += 2 * Math.PI;
-            while (diff > Math.PI) diff -= 2 * Math.PI;
-
-            // Si hay un salto grande (> 180°), es una rotación completa
-            if (diff > Math.PI - 0.1) {
-                rotationCount--;
-            } else if (diff < -Math.PI + 0.1) {
-                rotationCount++;
-            }
-        }
-        lastAngle = angle;
-
-        // Calcular minutos totales: rotaciones * 60 + minutos en hora actual
-        let totalMinutes = rotationCount * 60 + minutesInHour;
-        totalMinutes = Math.max(0, Math.min(MAX_MINUTES, totalMinutes));
-
-        totalTimerMinutes = totalMinutes;
-        hand.style.transform = `rotate(${minutesToAngle(totalMinutes)}rad)`;
-        updateCircularTimerDisplay(totalTimerMinutes);
-    }
-
-    function onStart(e) {
-        isDraggingTimer = true;
-        svg.style.cursor = 'grabbing';
-        // Inicializar último ángulo
-        lastAngle = getAngleFromEvent(e);
-        // Calcular rotaciones iniciales basado en valor actual
-        rotationCount = Math.floor(totalTimerMinutes / 60);
-    }
-    function onEnd() {
-        isDraggingTimer = false;
-        svg.style.cursor = 'grab';
-        lastAngle = null;
-    }
-
-    svg.addEventListener('mousedown', onStart);
-    svg.addEventListener('touchstart', onStart, { passive: false });
-    window.addEventListener('mousemove', onDrag);
-    window.addEventListener('touchmove', onDrag, { passive: false });
-    window.addEventListener('mouseup', onEnd);
-    window.addEventListener('touchend', onEnd);
-
-    // Teclado
-    document.addEventListener('keydown', e => {
-        if (e.key === 'ArrowUp') { totalTimerMinutes = Math.min(MAX_MINUTES, totalTimerMinutes + (e.shiftKey ? 60 : 5)); }
-        else if (e.key === 'ArrowDown') { totalTimerMinutes = Math.max(0, totalTimerMinutes - (e.shiftKey ? 60 : 5)); }
-        else return;
-        hand.style.transform = `rotate(${minutesToAngle(totalTimerMinutes)}rad)`;
-        updateCircularTimerDisplay(totalTimerMinutes);
-        // Actualizar rotationCount para coherencia
-        rotationCount = Math.floor(totalTimerMinutes / 60);
-    });
-}
-
-function updateCircularTimerDisplay(minutes) {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    const hoursVal = document.getElementById('hoursVal');
-    const minsVal = document.getElementById('minsVal');
-    const progressCircle = document.getElementById('progressCircle');
-    if (hoursVal) hoursVal.textContent = h;
-    if (minsVal) minsVal.textContent = m;
-    if (progressCircle) {
-        const progress = minutes / MAX_MINUTES;
-        progressCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
-    }
+    resetTimer();
 }
 
 // Mezclas guardadas localmente en el navegador.
@@ -613,17 +832,12 @@ function loadPresets() {
 // Conecta los controles una sola vez al cargar la página.
 document.getElementById("masterPlayBtn").addEventListener("click", toggleMasterPlay);
 document.getElementById("masterVolume").addEventListener("input", event => updateMasterVolume(event.target.value));
-document.getElementById("startTimerBtn").addEventListener("click", (e) => startCustomTimer(totalTimerMinutes, e));
-document.getElementById("cancelTimerBtn").addEventListener("click", cancelTimer);
+// startTimerBtn y cancelTimerBtn se conectan dentro de initCircularTimer()
 document.getElementById("savePresetBtn").addEventListener("click", savePreset);
 
-let circularTimerInited = false;
 document.getElementById("openTimerBtn").addEventListener("click", () => {
     document.getElementById("timerModal").classList.remove("hidden");
-    if (!circularTimerInited) {
-        initCircularTimer();
-        circularTimerInited = true;
-    }
+    initCircularTimer();
 });
 
 document.getElementById("openPresetsBtn").addEventListener("click", () => {

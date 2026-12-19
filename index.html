@@ -60,35 +60,113 @@
         <section id="soundGrid" class="sound-grid" aria-label="Lista de sonidos"></section>
 
         <div id="timerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="timerModalTitle">
-            <div class="modal-panel">
+            <div class="modal-panel timer-modal-panel">
                 <div class="modal-heading">
-                    <h2 id="timerModalTitle"><svg class="section-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18V12M16 18l5 3M12 4h8M16 4v4M24 9l3-3"/></svg> Temporizador de apagado</h2>
-                    <button class="modal-close" type="button" data-close-modal="timerModal" aria-label="Cerrar temporizador">×</button>
+                    <h2 id="timerModalTitle" class="flex items-center gap-2.5">
+                        <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true">
+                            <circle cx="12" cy="13" r="8"></circle>
+                            <path d="M12 9v4l2 2"></path>
+                            <path d="M5 3L2 6"></path>
+                            <path d="M22 6l-3-3"></path>
+                            <path d="M10 2h4"></path>
+                        </svg>
+                        Temporizador de apagado
+                    </h2>
+                    <button class="modal-close" type="button" data-close-modal="timerModal" aria-label="Reiniciar temporizador" title="Reiniciar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
                 </div>
-                <div class="control-heading">
-                    <span>Apagar reproducción automáticamente</span>
-                    <span id="timerCountdown" class="timer-countdown hidden">00:00:00</span>
-                </div>
-                <div class="timer-circle-wrap" id="timerCircleWrap">
-                    <svg class="timer-svg" viewBox="0 0 280 280" aria-hidden="true">
-                        <circle class="circle-bg" cx="140" cy="140" r="125"/>
-                        <g class="hour-marks" id="hourMarks"></g>
-                        <circle class="circle-progress" cx="140" cy="140" r="125" id="progressCircle" stroke-dasharray="785.4" stroke-dashoffset="785.4"/>
-                        <g class="hand" id="timerHand" transform="rotate(-90 140 140)">
-                            <line class="hand-line" x1="140" y1="140" x2="140" y2="25"/>
+
+                <p class="timer-subtitle">Apagar reproducción automáticamente</p>
+
+                <!-- Reloj Circular Interactivo -->
+                <div class="timer-clock-wrap">
+                    <svg id="clockSvg" viewBox="0 0 320 320" class="timer-svg" aria-hidden="true" role="img" aria-label="Reloj temporizador">
+                        <defs>
+                            <filter id="blueGlow" x="-40%" y="-40%" width="180%" height="180%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                            <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffd54f" />
+                                <stop offset="50%" stop-color="#ffe082" />
+                                <stop offset="100%" stop-color="#fff59d" />
+                            </linearGradient>
+                            <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fff59d" />
+                                <stop offset="100%" stop-color="#ffe082" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Watermark central: luna y estrella -->
+                        <g class="clock-watermark" transform="translate(160, 160) scale(1.1) translate(-52, -54)" aria-hidden="true">
+                            <path fill="url(#moonGrad)" stroke="url(#moonGrad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+                                d="M 48 14 C 24 18 10 38 14 62 C 18 84 40 98 63 94 C 77 91 88 81 92 67 C 81 74 66 75 53 68 C 36 59 31 36 42 20 C 44 17 46 15 48 14 Z" />
+                            <path fill="url(#starGrad)" stroke="url(#starGrad)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"
+                                d="M 73 28 C 74.2 35.2 76.8 37.8 84 39 C 76.8 40.2 74.2 42.8 73 50 C 71.8 42.8 69.2 40.2 62 39 C 69.2 37.8 71.8 35.2 73 28 Z" />
                         </g>
-                        <circle class="center-dot" cx="140" cy="140" r="8"/>
+
+                        <!-- Círculo base -->
+                        <circle class="circle-bg" cx="160" cy="160" r="120" fill="none" stroke="#2a3242" stroke-width="2.5" />
+
+                        <!-- Anillo sutil cuando hay horas -->
+                        <circle id="hoursGlowRing" class="hours-glow-ring" cx="160" cy="160" r="120" fill="none" stroke="#2f7cf6" stroke-width="2.5" stroke-opacity="0" />
+
+                        <!-- Arco de progreso azul -->
+                        <path id="progressArc" class="progress-arc" fill="none" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round" d="" />
+
+                        <!-- Marcas radiales (12) generadas por JS -->
+                        <g id="tickMarks" class="tick-marks"></g>
+
+                        <!-- Marcador rectangular azul arrastrable -->
+                        <g id="markerGroup" class="marker-handle" transform="translate(160, 40) rotate(0)">
+                            <rect x="-26" y="-26" width="52" height="52" fill="transparent" />
+                            <rect x="-8" y="-14" width="16" height="28" rx="4" ry="4" fill="#3b82f6" stroke="#60a5fa" stroke-width="1.5" filter="url(#blueGlow)" />
+                            <line x1="0" y1="-6" x2="0" y2="6" stroke="#dbeafe" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
+                        </g>
                     </svg>
                 </div>
-                <div class="time-display" id="timeDisplay" aria-live="polite">
-                    <span id="hoursVal">0</span><span class="unit">horas</span>
-                    <span id="minsVal">0</span><span class="unit">minutos</span>
+
+                <!-- Display de tiempo (setup / countdown) -->
+                <div class="timer-display-wrap" aria-live="polite">
+                    <!-- Vista configuración -->
+                    <div id="setupTimeDisplay" class="setup-time-display flex items-baseline justify-center gap-2">
+                        <span id="hoursDisplay" class="hours-display">0</span>
+                        <span class="time-unit">horas</span>
+                        <span id="minutesDisplay" class="minutes-display">0</span>
+                        <span class="time-unit">minutos</span>
+                    </div>
+
+                    <!-- Vista cuenta regresiva -->
+                    <div id="countdownDisplay" class="countdown-display hidden">
+                        <div class="countdown-inner">
+                            <span id="cdHours" class="cd-value">00</span>
+                            <span class="cd-label">h</span>
+                            <span class="cd-sep">:</span>
+                            <span id="cdMinutes" class="cd-value">00</span>
+                            <span class="cd-label">m</span>
+                            <span class="cd-sep">:</span>
+                            <span id="cdSeconds" class="cd-value">00</span>
+                            <span class="cd-label">s</span>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Banner de estado -->
+                <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite">
+                    ¡Temporizador finalizado! Reproducción apagada.
+                </div>
+
+                <!-- Botones de acción -->
                 <div class="timer-actions">
-                    <button class="button button-secondary" id="cancelTimerBtn" type="button">Cancelar</button>
-                    <button class="button button-primary" id="startTimerBtn" type="button">Iniciar</button>
+                    <button id="cancelTimerBtn" class="button button-secondary" type="button">Reiniciar</button>
+                    <button id="startTimerBtn" class="button button-primary" type="button">Iniciar</button>
                 </div>
-                <p class="timer-hint">Arrastra la aguja · Cada vuelta = +1 hora · Máx 12 horas</p>
+
+                <p class="timer-hint">Arrastra el marcador · Cada vuelta = +1 hora · Máx 12 horas</p>
             </div>
         </div>
 
