@@ -32,7 +32,7 @@ let isMasterPlaying = false;
 let audioContext = null;
 let masterGain = null;
 const soundBuffers = new Map(); // id -> AudioBuffer
-const soundSources = new Map(); // id -> { current, next, gainNode, crossfadeTimeout }
+const soundSources = new Map(); // id -> { gainNode, sources, nextStartTime, scheduler, stopped, fade }
 const CROSSFADE_DURATION = 3; // segundos
 
 // Iconos vectoriales uniformes con la estética redondeada del logo.
@@ -66,12 +66,15 @@ sounds.forEach(sound => {
     sound.isPlaying = false;
     sound.buffer = null;
     sound.loading = false;
+    sound.loadPromise = null;
 });
 
 // Inicializa AudioContext en la primera interacción del usuario
 function ensureAudioContext() {
     if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioContext = new AudioCtx();
         masterGain = audioContext.createGain();
         masterGain.gain.value = masterVolume;
         masterGain.connect(audioContext.destination);
@@ -79,6 +82,7 @@ function ensureAudioContext() {
     if (audioContext.state === 'suspended') {
         audioContext.resume();
     }
+    return audioContext;
 }
 
 // Carga perezosa del buffer de audio
@@ -86,70 +90,99 @@ async function loadSoundBuffer(soundId) {
     const sound = sounds.find(s => s.id === soundId);
     if (!sound) return null;
     if (sound.buffer) return sound.buffer;
-    if (sound.loading) {
-        // Esperar a que termine la carga en curso
-        while (sound.loading) {
-            await new Promise(r => setTimeout(r, 50));
-        }
-        return sound.buffer;
-    }
+    if (sound.loadPromise) return sound.loadPromise;
+
+    if (!ensureAudioContext()) return null;
+
     sound.loading = true;
-    try {
-        const response = await fetch(sound.src);
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = await audioContext.decodeAudioData(arrayBuffer);
-        sound.buffer = buffer;
-        return buffer;
-    } catch (error) {
-        console.error(`Error cargando ${soundId}:`, error);
-        sound.buffer = null;
-        return null;
-    } finally {
-        sound.loading = false;
-    }
+    sound.loadPromise = (async () => {
+        try {
+            const response = await fetch(encodeURI(sound.src));
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const arrayBuffer = await response.arrayBuffer();
+            const buffer = await audioContext.decodeAudioData(arrayBuffer);
+            sound.buffer = buffer;
+            return buffer;
+        } catch (error) {
+            console.error(`Error cargando ${soundId}:`, error);
+            sound.buffer = null;
+            return null;
+        } finally {
+            sound.loading = false;
+            sound.loadPromise = null;
+        }
+    })();
+    return sound.loadPromise;
 }
 
 // Inicia el loop con crossfade para un sonido
 function startSoundLoop(soundId) {
     const sound = sounds.find(s => s.id === soundId);
-    if (!sound || !sound.buffer || sound.isPlaying) return;
+    if (!sound || !sound.buffer || soundSources.has(soundId)) return;
+    if (!ensureAudioContext()) return;
+    if (audioContext.state === 'suspended') audioContext.resume();
 
-    const gainNode = audioContext.createGain();
-    gainNode.gain.value = sound.volume * masterVolume;
-    gainNode.connect(masterGain);
+    const entryGain = audioContext.createGain();
+    entryGain.gain.value = sound.volume;
+    entryGain.connect(masterGain);
 
-    const scheduleNext = (buffer, offset = 0) => {
-        if (!sound.isPlaying) return;
+    const duration = sound.buffer.duration;
+    const fade = Math.min(CROSSFADE_DURATION, Math.max(0.08, duration / 4));
+
+    const entry = {
+        gainNode: entryGain,
+        sources: new Set(),
+        nextStartTime: audioContext.currentTime + 0.04,
+        scheduler: null,
+        stopped: false,
+        fade
+    };
+    soundSources.set(soundId, entry);
+    sound.isPlaying = true;
+
+    const queueSource = when => {
+        if (entry.stopped) return;
+        const now = audioContext.currentTime;
+        const startAt = Math.max(when, now + 0.03);
         const source = audioContext.createBufferSource();
-        source.buffer = buffer;
-        source.connect(gainNode);
-        const duration = buffer.duration;
-        const startTime = audioContext.currentTime + offset;
-        source.start(startTime, 0, duration);
-        // Programar el siguiente con crossfade
-        const nextStartTime = startTime + duration - CROSSFADE_DURATION;
-        const delay = nextStartTime - audioContext.currentTime;
-        if (delay > 0) {
-            sound.crossfadeTimeout = setTimeout(() => {
-                if (sound.isPlaying) {
-                    scheduleNext(buffer);
-                }
-            }, delay * 1000);
-        } else {
-            scheduleNext(buffer);
-        }
-        // Guardar referencia para poder pararlo
-        if (!soundSources.has(soundId)) {
-            soundSources.set(soundId, { current: source, gainNode, crossfadeTimeout: null });
-        } else {
-            const entry = soundSources.get(soundId);
-            entry.current = source;
-            entry.crossfadeTimeout = sound.crossfadeTimeout;
+        source.buffer = sound.buffer;
+
+        const srcGain = audioContext.createGain();
+        const g = srcGain.gain;
+        g.setValueAtTime(0, startAt);
+        g.linearRampToValueAtTime(1, startAt + fade);
+        g.setValueAtTime(1, Math.max(startAt + fade + 0.001, startAt + duration - fade));
+        g.linearRampToValueAtTime(0, startAt + duration);
+
+        source.connect(srcGain);
+        srcGain.connect(entryGain);
+        source.start(startAt);
+        source.stop(startAt + duration + 0.02);
+
+        const record = { source, srcGain };
+        entry.sources.add(record);
+        source.onended = () => {
+            entry.sources.delete(record);
+            try { srcGain.disconnect(); } catch (e) { /* ya desconectado */ }
+        };
+
+        // El siguiente loop comienza antes de que termine, para el crossfade
+        entry.nextStartTime = startAt + duration - fade;
+    };
+
+    const tick = () => {
+        if (entry.stopped) return;
+        const now = audioContext.currentTime;
+        let guard = 0;
+        while (entry.nextStartTime - now < 4 && guard < 8) {
+            queueSource(entry.nextStartTime);
+            guard++;
+            if (entry.stopped) break;
         }
     };
 
-    scheduleNext(sound.buffer);
-    sound.isPlaying = true;
+    tick();
+    entry.scheduler = setInterval(tick, 500);
 }
 
 // Para el loop de un sonido con fade-out suave
@@ -160,19 +193,24 @@ function stopSoundLoop(soundId) {
         if (sound) sound.isPlaying = false;
         return;
     }
-    const { current, gainNode, crossfadeTimeout } = entry;
-    // Cancelar próximo crossfade
-    if (crossfadeTimeout) clearTimeout(crossfadeTimeout);
-    // Fade-out rápido (0.1s) y parar
+    entry.stopped = true;
+    if (entry.scheduler) clearInterval(entry.scheduler);
+
     const now = audioContext.currentTime;
-    gainNode.gain.cancelScheduledValues(now);
-    gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-    gainNode.gain.linearRampToValueAtTime(0, now + 0.1);
-    if (current) {
-        current.stop(now + 0.1);
-    }
+    const g = entry.gainNode.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + 0.15);
+
+    entry.sources.forEach(({ source }) => {
+        try { source.stop(now + 0.16); } catch (e) { /* ya detenido */ }
+    });
+
     soundSources.delete(soundId);
     if (sound) sound.isPlaying = false;
+    setTimeout(() => {
+        try { entry.gainNode.disconnect(); } catch (e) { /* ya desconectado */ }
+    }, 250);
 }
 
 // Actualiza volumen de un sonido individual
@@ -180,7 +218,7 @@ function updateSoundGain(soundId) {
     const sound = sounds.find(s => s.id === soundId);
     const entry = soundSources.get(soundId);
     if (entry && sound) {
-        entry.gainNode.gain.value = sound.volume * masterVolume;
+        entry.gainNode.gain.value = sound.volume;
     }
 }
 
@@ -193,18 +231,7 @@ function updateMasterGain() {
 
 // Para todos los sonidos
 function stopAllSounds() {
-    soundSources.forEach((entry, soundId) => {
-        const { gainNode, crossfadeTimeout } = entry;
-        if (crossfadeTimeout) clearTimeout(crossfadeTimeout);
-        const now = audioContext.currentTime;
-        gainNode.gain.cancelScheduledValues(now);
-        gainNode.gain.setValueAtTime(gainNode.gain.value, now);
-        gainNode.gain.linearRampToValueAtTime(0, now + 0.1);
-        if (entry.current) {
-            entry.current.stop(now + 0.1);
-        }
-    });
-    soundSources.clear();
+    Array.from(soundSources.keys()).forEach(soundId => stopSoundLoop(soundId));
     sounds.forEach(s => s.isPlaying = false);
 }
 
@@ -245,6 +272,7 @@ async function toggleSound(index) {
     } else {
         // Cargar buffer si no está cargado
         if (!sound.buffer) {
+            sound.loading = true;
             renderSounds(); // Mostrar estado loading
             const buffer = await loadSoundBuffer(sound.id);
             if (!buffer) {
@@ -523,6 +551,41 @@ function updateTimerUI() {
     } else {
         startPauseBtn.classList.remove('opacity-50', 'cursor-not-allowed');
     }
+
+    updateMainTimerWidget();
+}
+
+// Texto de cuenta atrás con formato HH:MM:SS
+function getCountdownText() {
+    const s = Math.max(0, Math.min(MAX_SECONDS, Math.round(totalSeconds)));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+// Muestra la cuenta atrás flotante en la página principal cuando el popup está cerrado
+function updateMainTimerWidget() {
+    const modal = document.getElementById('timerModal');
+    const widget = document.getElementById('miniTimer');
+    if (!modal || !widget) return;
+    const shouldShow = isRunning && modal.classList.contains('hidden');
+    widget.classList.toggle('hidden', !shouldShow);
+    if (shouldShow) {
+        const text = document.getElementById('miniTimerText');
+        if (text) text.textContent = getCountdownText();
+    }
+}
+
+// Mensaje temporal en pantalla
+let toastTimeout = null;
+function showToast(message) {
+    const toast = document.getElementById('toastMessage');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
 }
 
 // Obtiene ángulo en grados [0, 360) desde evento
@@ -855,27 +918,38 @@ document.getElementById("savePresetBtn").addEventListener("click", savePreset);
 document.getElementById("openTimerBtn").addEventListener("click", () => {
     document.getElementById("timerModal").classList.remove("hidden");
     initCircularTimer();
+    updateMainTimerWidget();
 });
 
 document.getElementById("openPresetsBtn").addEventListener("click", () => {
     document.getElementById("presetsModal").classList.remove("hidden");
 });
 
+document.getElementById("miniTimerCancelBtn").addEventListener("click", () => {
+    resetTimer();
+    showToast("Temporizador anulado");
+});
+
 document.querySelectorAll("[data-close-modal]").forEach(button => {
     button.addEventListener("click", () => {
         document.getElementById(button.dataset.closeModal).classList.add("hidden");
+        updateMainTimerWidget();
     });
 });
 
 document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
     backdrop.addEventListener("click", event => {
-        if (event.target === backdrop) backdrop.classList.add("hidden");
+        if (event.target === backdrop) {
+            backdrop.classList.add("hidden");
+            updateMainTimerWidget();
+        }
     });
 });
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         document.querySelectorAll(".modal-backdrop").forEach(modal => modal.classList.add("hidden"));
+        updateMainTimerWidget();
     }
 });
 

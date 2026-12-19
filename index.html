@@ -50,9 +50,9 @@
             </div>
 
             <div class="master-volume">
-                <span aria-hidden="true">🔈</span>
+                <svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
                 <input id="masterVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen general">
-                <span aria-hidden="true">🔊</span>
+                <svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
             </div>
 
         </section>
@@ -192,6 +192,27 @@
                 <div id="presetsContainer" class="presets-container"></div>
             </div>
         </div>
+
+        <!-- Cuenta atrás flotante en la página principal -->
+        <div id="miniTimer" class="mini-timer hidden" role="timer" aria-label="Temporizador de apagado activo">
+            <svg class="mini-timer-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2 2"></path>
+                <path d="M5 3L2 6"></path>
+                <path d="M22 6l-3-3"></path>
+                <path d="M10 2h4"></path>
+            </svg>
+            <span id="miniTimerText" class="mini-timer-text">00:00:00</span>
+            <button id="miniTimerCancelBtn" class="mini-timer-cancel" type="button" aria-label="Cancelar temporizador" title="Cancelar temporizador">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mensaje temporal -->
+        <div id="toastMessage" class="toast-message" role="status" aria-live="polite"></div>
     </main>
 
     <footer>Relajación y descanso nocturno · Reproducción continua</footer>
