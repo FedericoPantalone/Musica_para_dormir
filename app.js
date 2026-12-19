@@ -389,7 +389,7 @@ function initCircularTimer() {
     startPauseBtn = document.getElementById('startTimerBtn');
     cancelBtn = document.getElementById('cancelTimerBtn');
     statusBanner = document.getElementById('statusBanner');
-    modalCard = document.getElementById('modalCard');
+    modalCard = document.getElementById('modalCard') || document.querySelector('.timer-modal-panel');
 
     if (!clockSvg || !markerGroup) return;
 
@@ -537,8 +537,9 @@ function getAngleFromEvent(evt) {
 
 // Inicia arrastre
 function startDrag(evt) {
+    if (evt.stopPropagation) evt.stopPropagation();
     hideBanner();
-    modalCard.classList.remove('timer-finished');
+    if (modalCard) modalCard.classList.remove('timer-finished');
 
     if (isRunning) {
         pauseTimer();

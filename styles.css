@@ -142,20 +142,6 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
     .timer-controls, .preset-controls { flex-direction: column; }
 }
 
-/* Circular Timer */
-.timer-circle-wrap { position: relative; width: 280px; height: 280px; margin: 0 auto 24px; }
-.timer-svg { width: 100%; height: 100%; transform: rotate(-90deg); cursor: grab; }
-.circle-bg { fill: none; stroke: var(--border); stroke-width: 3; }
-.circle-progress { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 0.1s linear; }
-.hour-marks { fill: none; stroke: var(--muted); stroke-width: 1.5; }
-.hand { transform-origin: 140px 140px; transition: transform 0.05s linear; }
-.hand-line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
-.center-dot { fill: var(--accent); stroke: var(--border); stroke-width: 2; }
-.time-display { text-align: center; font-size: 1.5rem; font-weight: 600; margin-bottom: 8px; }
-.time-display .unit { color: var(--muted); font-size: 0.9em; font-weight: 400; margin: 0 4px; }
-.timer-actions { display: flex; gap: 12px; }
-.timer-hint { text-align: center; color: var(--muted); font-size: 0.75rem; margin-top: 12px; }
-
 /* Loading spinner for sound cards */
 .sound-card.loading .sound-icon { opacity: 0.6; cursor: wait; }
 .sound-card.loading .sound-volume { opacity: 0.6; }
@@ -171,13 +157,15 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 480px) {
-    .timer-circle-wrap { width: 240px; height: 240px; }
-}
-
 /* ===== TEMPORIZADOR CIRCULAR ===== */
-.timer-modal-panel { padding: 24px; }
-.timer-modal-panel .modal-heading { margin-bottom: 16px; }
+.timer-modal-panel {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: calc(100dvh - 40px);
+}
+.timer-modal-panel .modal-heading { margin-bottom: 10px; }
 .timer-modal-panel .modal-heading h2 { font-size: 1.25rem; font-weight: 700; color: white; }
 .timer-modal-panel .modal-close {
     width: 40px; height: 40px; border-radius: 12px;
@@ -188,9 +176,9 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .timer-modal-panel .modal-close:hover { background: #252f47; color: white; }
 .timer-modal-panel .modal-close:active { transform: scale(0.95); }
 
-.timer-subtitle { color: #e2e8f0; font-size: 1rem; font-weight: 400; margin: 0 0 20px; text-align: center; }
+.timer-subtitle { color: #e2e8f0; font-size: 1rem; font-weight: 400; margin: 0 0 10px; text-align: center; }
 
-.timer-clock-wrap { width: 100%; max-width: 300px; margin: 0 auto 16px; }
+.timer-clock-wrap { width: min(300px, 100%, 46vh); margin: 0 auto 10px; flex: 0 1 auto; min-height: 0; }
 .timer-svg { width: 100%; height: auto; display: block; touch-action: none; overflow: visible; pointer-events: all; }
 .circle-bg { stroke: #2a3242; stroke-width: 2.5; }
 .hours-glow-ring { transition: stroke-opacity 0.3s ease; }
@@ -210,7 +198,7 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 
 .clock-watermark { opacity: 0.10; pointer-events: none; }
 
-.timer-display-wrap { min-height: 64px; display: flex; align-items: center; justify-content: center; margin: 8px 0 16px; }
+.timer-display-wrap { min-height: 56px; display: flex; align-items: center; justify-content: center; margin: 4px 0 10px; }
 .setup-time-display { display: flex; align-items: baseline; justify-content: center; gap: 8px; text-align: center; }
 .hours-display, .minutes-display { font-size: 2.5rem; font-weight: 700; color: white; line-height: 1; font-variant-numeric: tabular-nums; }
 .time-unit { font-size: 1.375rem; font-weight: 400; color: #94a3b8; line-height: 1; }
@@ -234,7 +222,7 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 }
 .status-banner:not(.hidden) { display: block; }
 
-.timer-actions { display: flex; gap: 12px; justify-content: center; margin: 8px 0 16px; }
+.timer-actions { display: flex; gap: 12px; justify-content: center; margin: 4px 0 10px; flex: 0 0 auto; }
 .timer-actions .button { min-width: 116px; padding: 12px 24px; font-size: 1rem; font-weight: 600; border-radius: 16px; transition: all 0.15s ease; }
 .timer-actions .button-primary { background: #2f7cf6; box-shadow: 0 4px 16px rgba(47, 124, 246, 0.25); }
 .timer-actions .button-primary:hover { background: #2563eb; }
@@ -246,7 +234,7 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .timer-actions .button-secondary:active { transform: scale(0.98); }
 .timer-actions .button:disabled, .timer-actions .button.opacity-50 { opacity: 0.5; cursor: not-allowed; }
 
-.timer-hint { text-align: center; color: #94a3b8; font-size: 0.85rem; line-height: 1.4; margin-top: 8px; }
+.timer-hint { text-align: center; color: #94a3b8; font-size: 0.8rem; line-height: 1.35; margin: 0; flex: 0 0 auto; }
 
 /* Animación finalización */
 @keyframes pulse-ring {
@@ -257,10 +245,34 @@ footer { padding: 24px 0 0; text-align: center; color: #64748b; font-size: 0.75r
 .timer-modal-panel.timer-finished { animation: pulse-ring 1.5s infinite ease-in-out; border-color: #227a57 !important; }
 
 @media (max-width: 480px) {
-    .timer-clock-wrap { max-width: 280px; }
-    .hours-display, .minutes-display { font-size: 2rem; }
-    .time-unit { font-size: 1.125rem; }
+    .timer-modal-panel { padding: 14px; }
+    .timer-clock-wrap { width: min(280px, 100%, 44vh); }
+    .hours-display, .minutes-display { font-size: 1.9rem; }
+    .time-unit { font-size: 1.05rem; }
     .cd-value { font-size: 1.5rem; }
     .cd-sep { font-size: 1.25rem; }
     .timer-actions .button { min-width: 100px; padding: 10px 16px; }
+}
+
+@media (max-height: 700px) {
+    .timer-clock-wrap { width: min(300px, 100%, 40vh); }
+    .timer-display-wrap { min-height: 46px; margin: 2px 0 8px; }
+    .hours-display, .minutes-display { font-size: 1.9rem; }
+    .time-unit { font-size: 1.05rem; }
+}
+
+@media (max-height: 560px) {
+    .modal-backdrop { padding: 10px; }
+    .timer-modal-panel { padding: 10px; max-height: calc(100dvh - 20px); }
+    .timer-modal-panel .modal-heading { margin-bottom: 4px; }
+    .timer-modal-panel .modal-close { width: 34px; height: 34px; }
+    .timer-subtitle { font-size: 0.85rem; margin-bottom: 4px; }
+    .timer-clock-wrap { width: min(300px, 100%, 34vh); margin-bottom: 4px; }
+    .timer-display-wrap { min-height: 36px; margin: 0 0 4px; }
+    .hours-display, .minutes-display { font-size: 1.5rem; }
+    .time-unit { font-size: 0.9rem; }
+    .timer-actions { margin: 2px 0 4px; }
+    .timer-actions .button { padding: 8px 16px; font-size: 0.9rem; }
+    .timer-hint { font-size: 0.72rem; }
+    .status-banner { padding: 6px 10px; font-size: 0.75rem; margin-bottom: 6px; }
 }
