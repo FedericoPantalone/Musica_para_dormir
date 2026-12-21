@@ -14,7 +14,7 @@ También puedes visualizarla con GitHub Pages activando Pages en la configuraci�
 
 ## Funciones
 
-- Mezcla de los 19 sonidos disponibles.
+- Mezcla de los 34 sonidos disponibles.
 - Volumen general y volumen individual.
 - Reproducción continua en bucle.
 - Temporizador de 15, 30, 60 o 120 minutos.

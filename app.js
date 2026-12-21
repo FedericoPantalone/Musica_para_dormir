@@ -22,7 +22,19 @@ const sounds = [
     { id: "piano", name: "Piano", src: "Sonidos/piano.mp3", volume: 0.5 },
     { id: "rana", name: "Rana", src: "Sonidos/rana.mp3", volume: 0.5 },
     { id: "reloj", name: "Reloj", src: "Sonidos/reloj.mp3", volume: 0.5 },
-    { id: "naturaleza", name: "Naturaleza", src: "Sonidos/naturaleza.mp3", volume: 0.5 }
+    { id: "naturaleza", name: "Naturaleza", src: "Sonidos/naturaleza.mp3", volume: 0.5 },
+    { id: "hz_174", name: "174 Hz", src: "Sonidos/174 hz.mp3", volume: 0.5 },
+    { id: "hz_285", name: "285 Hz", src: "Sonidos/285 hz.mp3", volume: 0.5 },
+    { id: "hz_396", name: "396 Hz", src: "Sonidos/396 hz.mp3", volume: 0.5 },
+    { id: "hz_432", name: "432 Hz", src: "Sonidos/432 hz.mp3", volume: 0.5 },
+    { id: "hz_440", name: "440 Hz", src: "Sonidos/440 hz.mp3", volume: 0.5 },
+    { id: "hz_528", name: "528 Hz", src: "Sonidos/528 hz.mp3", volume: 0.5 },
+    { id: "hz_777", name: "777 Hz", src: "Sonidos/777 hz.mp3", volume: 0.5 },
+    { id: "ondas_delta", name: "Ondas delta", src: "Sonidos/ondas delta.mp3", volume: 0.5 },
+    { id: "ondas_theta", name: "Ondas theta", src: "Sonidos/ondas theta.mp3", volume: 0.5 },
+    { id: "cuenco_tibetano", name: "Cuenco tibetano", src: "Sonidos/cuenco tibetano.mp3", volume: 0.5 },
+    { id: "angeles", name: "Ángeles", src: "Sonidos/angeles.mp3", volume: 0.5 },
+    { id: "meditacion", name: "Meditación", src: "Sonidos/meditacion.mp3", volume: 0.5 }
 ];
 
 let masterVolume = 0.8;
@@ -58,7 +70,19 @@ const soundIcons = {
     piano: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" rx="2" width="24" height="18"/><path d="M9 8v18M14 8v18M19 8v18M24 8v18M11 8v11M16 8v11M21 8v11"/></svg>',
     rana: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28c-5 0-9-3-10-7 1-4 4-7 8-7s7 3 8 7c-1 4-5 7-10 7z"/><circle cx="11" cy="23" r="3"/><circle cx="21" cy="23" r="3"/><path d="M10 28c2-3 5-5 6-7M22 28c-2-3-5-5-6-7"/></svg>',
     reloj: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M16 6v8M16 14l4 4"/></svg>',
-    naturaleza: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28c-4 0-7-3-7-7s3-7 7-7 7 3 7 7-3 7-7 7z"/><path d="M16 14v-6M12 10h8M10 14h12"/></svg>'
+    naturaleza: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28c-4 0-7-3-7-7s3-7 7-7 7 3 7 7-3 7-7 7z"/><path d="M16 14v-6M12 10h8M10 14h12"/></svg>',
+    hz_174: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5v9a4 4 0 0 0 8 0V5"/><path d="M16 18v8M12 26h8"/><path d="M7 9c-3 4-3 9 0 13M25 9c3 4 3 9 0 13"/></svg>',
+    hz_285: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6v8a4 4 0 0 0 8 0V6"/><path d="M16 18v8M12 26h8"/><path d="M8 10c-2 3-2 7 0 10M24 10c2 3 2 7 0 10"/><path d="M5 7c-3 5-3 11 0 16M27 7c3 5 3 11 0 16"/></svg>',
+    hz_396: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 12v6a4 4 0 0 0 8 0v-6"/><path d="M16 22v4M12 26h8"/><path d="M7 22c-4-5-4-13 1-18M25 22c4-5 4-13-1-18"/><path d="M6 15c-2-3-2-7 1-10M26 15c2-3 2-7-1-10"/></svg>',
+    hz_432: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M12 9v7a4 4 0 0 0 8 0V9"/><path d="M16 20v4M12 24h8"/></svg>',
+    hz_440: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6v8a4 4 0 0 0 8 0V6"/><path d="M13 18v8M9 26h8"/><path d="M24 7v13"/><circle cx="21.8" cy="20" r="2.2"/><path d="M24 7c2 .5 3.5 1.8 4 4"/></svg>',
+    hz_528: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C10 23 4 19 4 13c0-4 3-7 7-7 2.3 0 4.2 1.2 5 3 .8-1.8 2.7-3 5-3 4 0 7 3 7 7 0 6-6 10-12 14z"/><path d="M6 15h5l2-4 3 8 2-4h8"/></svg>',
+    hz_777: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="4.8" rx="5" ry="1.8"/><path d="M11 9v7a5 5 0 0 0 10 0V9"/><path d="M16 21v5M12 26h8"/><path d="M5 12l2 1M4.5 17h2M27 12l-2 1M27.5 17h-2"/></svg>',
+    ondas_delta: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16c4-10 8-10 12 0s8 10 12 0"/></svg>',
+    ondas_theta: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16c1.5-7 2.5-7 4 0s2.5 7 4 0 2.5-7 4 0 2.5 7 4 0 2.5-7 4 0 2.5 7 4 0"/></svg>',
+    cuenco_tibetano: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15h22c0 7-4 11-11 11S5 22 5 15z"/><path d="M23 5l-4 7.5"/><circle cx="18" cy="14" r="2"/><path d="M9 11c-2-2-2-5 0-7M6 11c-2-2-2-6 0-8"/></svg>',
+    angeles: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="5" rx="4.5" ry="1.7"/><path d="M15 14C11 10 6 10 3 13c3 0 5 2 6 4-2 0-4 1-5 3 3-1 6 0 8 2 1-2 2-5 3-8zM17 14c4-4 9-4 12-1-3 0-5 2-6 4 2 0 4 1 5 3-3-1-6 0-8 2-1-2-2-5-3-8z"/><path d="M11 26c1-2.5 2-2.5 3 0s2 2.5 3 0 2-2.5 3 0"/></svg>',
+    meditacion: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="7.5" r="3.2"/><path d="M16 11.5c-3 0-4 3-4.5 6.5-.2 1.5.5 3 2.5 3h4c2 0 2.7-1.5 2.5-3-.5-3.5-1.5-6.5-4.5-6.5z"/><path d="M11.5 14c-2.5 1.5-4.5 4.5-5 8M20.5 14c2.5 1.5 4.5 4.5 5 8"/><path d="M5 25.5c2-2 5-3.5 8-3.5 1.2 1.2 2.2 2.5 3 4 .8-1.5 1.8-2.8 3-4 3 0 6 1.5 8 3.5-2.5 2.3-6.5 3.5-11 3.5s-8.5-1.2-11-3.5z"/><path d="M6.5 6c-1.2 2-1.2 4 0 6M25.5 6c1.2 2 1.2 4 0 6"/></svg>'
 };
 
 // Inicializa estado de cada sonido
